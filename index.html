@@ -1372,6 +1372,8 @@ function layoutCamera(t){
   var sx=cur.sx,sy=cur.sy;
   if(focusAmt>0){var f=focusAmt;var fp=focusP;
     var asp=W/H,fd=3.6*Math.max(1,1.15/asp)*focusK;var FP=new THREE.Vector3(fp.x*0.75+dx*0.2,fp.y+1.35*fd/3.6,fp.z+fd),FL=new THREE.Vector3(fp.x,fp.y+0.15,fp.z);
+    var ff=focusFit();if(ff){fd=ff.fd;FL.copy(ff.L);FP.set(FL.x*0.75+dx*0.2,FL.y-0.15+1.35*fd/3.6,FL.z+fd);}
+    if(focusKeep&&santa&&santa.landed){f=f*focusMax(P,Lk,FP,FL,sx,sy,!ff);}
     P.lerp(FP,f);Lk.lerp(FL,f);sx=sx+(0.5-sx)*f;sy=sy+(0.56-sy)*f;}
   camera.position.copy(P);camera.lookAt(Lk);
   camera.setViewOffset(W,H,-(sx-0.5)*W,-(sy-0.5)*H,W,H);camera.updateMatrixWorld();
@@ -1700,7 +1702,28 @@ S.setFitRect=function(r){fitR=r;};
 S.setTarget=function(t,snap){rawT.sx=t.sx;rawT.sy=t.sy;rawT.tp=t.tp;var f=fitTo(rawT);tgt.sx=f.sx;tgt.sy=f.sy;tgt.tp=f.tp;if(snap){cur.sx=f.sx;cur.sy=f.sy;cur.tp=f.tp;}};
 var fitClock=0;
 S.setGlide=function(g){glide=g;};
-S.setFocus=function(a,p,k){focusAmt=a;if(p)focusP.copy(p);focusK=k||1;};
+/* largest push-in amount along base->close-up that keeps the whole group inside the screen (continuous in its inputs, so no snaps) */
+var fmC=new THREE.PerspectiveCamera(30,1,0.1,400),fmP=new THREE.Vector3(),fmL=new THREE.Vector3(),fmS=1;
+function focusMax(P,Lk,FP,FL,sx,sy,need){var gb=groupBox();if(!gb)return 1;var pts=[];for(var i=0;i<8;i++)pts.push(new THREE.Vector3(i&1?gb.max.x:gb.min.x,i&2?gb.max.y:gb.min.y,i&4?gb.max.z:gb.min.z));
+  fmC.fov=FOV;fmC.aspect=W/H;var mx=Math.max(8,W*0.02),top=Math.max(56,H*0.07),bot=H-Math.max(8,H*0.02);
+  function ok(f){fmP.copy(P).lerp(FP,f);fmL.copy(Lk).lerp(FL,f);fmC.position.copy(fmP);fmC.lookAt(fmL);var x0=sx+(0.5-sx)*f,y0=sy+(0.56-sy)*f;
+    fmC.setViewOffset(W,H,-(x0-0.5)*W,-(y0-0.5)*H,W,H);fmC.updateMatrixWorld();fmC.updateProjectionMatrix();
+    return pts.every(function(p){var v=p.clone().project(fmC),x=(v.x*0.5+0.5)*W,y=(-v.y*0.5+0.5)*H;return v.z<1&&x>=mx&&x<=W-mx&&y>=top&&y<=bot;});}
+  if(!need&&ok(1))return 1;if(!ok(0))return 0;var lo=0,hi=1;for(var s2=0.05;s2<=1.0001;s2+=0.05){if(ok(s2))lo=s2;else{hi=s2;break;}}if(hi===1&&lo>=0.999)return 1;
+  for(var it=0;it<10;it++){var m=(lo+hi)/2;if(ok(m))lo=m;else hi=m;}return lo;}
+S._ff=function(){ffKey="";return focusFit();};S._gb=function(){return groupBox();};S.setFocus=function(a,p,k){focusAmt=a;if(p)focusP.copy(p);focusK=k||1;focusKeep=true;};
+/* gift-drop close-up: aim/pull back just enough that the landed Santa group stays fully in frame (solved once per shot, so the move stays smooth) */
+var focusKeep=false,ffKey='',ffVal=null;
+function focusFit(){if(!focusKeep)return null;var gb=groupBox();if(!gb||!santa||!santa.landed)return null;
+  var key=[W,H,focusK,focusP.x.toFixed(3),focusP.z.toFixed(3),gb.min.x.toFixed(2),gb.max.x.toFixed(2),gb.max.z.toFixed(2)].join();if(key===ffKey)return ffVal;
+  var fp=focusP,L0=new THREE.Vector3(fp.x,fp.y+0.15,fp.z),fd0=3.6*Math.max(1,1.15/(W/H))*focusK,G=gb.getCenter(new THREE.Vector3()),pts=[],c=new THREE.PerspectiveCamera(FOV,W/H,0.1,400);
+  for(var i=0;i<8;i++)pts.push(new THREE.Vector3(i&1?gb.max.x:gb.min.x,i&2?gb.max.y:gb.min.y,i&4?gb.max.z:gb.min.z));
+  var gp=[new THREE.Vector3(fp.x-0.7,fp.y,fp.z+0.5),new THREE.Vector3(fp.x+0.7,fp.y+1.1,fp.z-0.5)];
+  var mx=Math.max(12,W*0.035),top=Math.max(64,H*0.08),bot=H-Math.max(12,H*0.03),best=null;
+  function ok(L,fd){c.position.set(L.x*0.75,L.y-0.15+1.35*fd/3.6,L.z+fd);c.lookAt(L);c.setViewOffset(W,H,0,-(0.56-0.5)*H,W,H);c.updateMatrixWorld();c.updateProjectionMatrix();
+    return pts.concat(gp).every(function(p){var v=p.clone().project(c),x=(v.x*0.5+0.5)*W,y=(-v.y*0.5+0.5)*H;return v.z<1&&x>=mx&&x<=W-mx&&y>=top&&y<=bot;});}
+  for(var m=1;m<=3.01&&!best;m+=0.1)for(var a=0;a<=0.6001&&!best;a+=0.05){var L=L0.clone().lerp(new THREE.Vector3(G.x,L0.y,G.z),a);if(ok(L,fd0*m))best={L:L,fd:fd0*m};}
+  ffKey=key;ffVal=best;return best;}
 S.setPointer=function(x,y){ptr.x=x;ptr.y=y;};
 S.setLights=function(lit,cascade,ignite){U.uLit.value=lit;U.uCascade.value=cascade;U.uIgnite.value=ignite;};
 S.hideTreeEnvelope=function(){envMesh.visible=false;envTwine.visible=false;};
@@ -1710,9 +1733,9 @@ S.envelopeRect=function(){ // screen rect of the envelope tied in the tree
   return {x:(minx+maxx)/2,y:(miny+maxy)/2,w:maxx-minx,h:maxy-miny};};
 S.sparkleAtEnvelope=function(){var p=new THREE.Vector3();envMesh.getWorldPosition(p);burst(p,{n:small?120:200,speed:2.6,life:1.3,size:0.07,color:[1,0.82,0.45],color2:[1,0.95,0.8],g:0.4});};
 S.groupRect=function(){if(!santa||!santa.root.visible)return null;var b=new THREE.Box3().setFromObject(santa.root),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  santa.root.updateMatrixWorld(true);var bb=new THREE.Box3();[santa.piv].concat(santa.deers.map(function(D){return D.d;})).forEach(function(o){bb.union(new THREE.Box3().setFromObject(o));});
+  santa.root.updateMatrixWorld(true);var bb=new THREE.Box3();[santa.piv,santa.sleigh].concat(santa.deers.map(function(D){return D.d;})).forEach(function(o){if(o)bb.union(new THREE.Box3().setFromObject(o));});
   for(var i=0;i<8;i++){var v=new THREE.Vector3(i&1?bb.max.x:bb.min.x,i&2?bb.max.y:bb.min.y,i&4?bb.max.z:bb.min.z),q=S.project(v);x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y);}
-  var tb=S.project(new THREE.Vector3(0,0.5,0)),tt=S.project(new THREE.Vector3(0,7.85,0));return {x0:x0|0,y0:y0|0,x1:x1|0,y1:y1|0,treeH:(tb.y-tt.y)|0};};
+  var tb=S.project(new THREE.Vector3(0,0.5,0)),tt=S.project(new THREE.Vector3(0,7.85,0));return {x0:x0|0,y0:y0|0,x1:x1|0,y1:y1|0,treeH:(tb.y-tt.y)|0,landed:!!santa.landed};};
 S.qaProj=function(x,y,z){return S.project(new THREE.Vector3(x,y,z));};
 S.project=function(p){var v=p.clone().project(camera);return {x:(v.x*0.5+0.5)*W,y:(-v.y*0.5+0.5)*H};};
 S.giftBurst=function(){if(!S._mine)return;var p=S._mine.g.position;burst(new THREE.Vector3(p.x,S._mine.y0+S._mine.h+0.3,p.z),{n:small?120:200,speed:2.2,life:1.6,size:0.07,color:[1,0.8,0.4],color2:[1,0.95,0.85],g:0.25});};
