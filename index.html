@@ -596,6 +596,22 @@ body.cine #hero,body.cine #stage,body.cine #ticket,body.cine #reset,body.cine #o
 .rig .p2 .f::after{top:0;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0))}
 .rig .p1 .f::before{top:0;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0))}
 .rig .p1 .f::after{bottom:0;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(120,80,30,.22))}
+
+/* Santa speech bubble */
+#hoho{position:fixed;left:0;top:0;z-index:4;pointer-events:none;visibility:hidden;will-change:transform}
+#hoho span{--tx:16px;display:block;position:relative;transform-origin:var(--tx) 115%;white-space:nowrap;font:400 clamp(22px,5.6vw,32px)/1.05 ScriptE,cursive;color:#263774;
+  background:#fffdf6;padding:.3em .62em .4em;border-radius:1em;box-shadow:0 0 0 2px #F6C615,0 8px 22px rgba(4,10,30,.45)}
+#hoho span::after{content:"";position:absolute;left:var(--tx);bottom:-11px;width:16px;height:14px;background:#fffdf6;clip-path:polygon(0 0,100% 0,15% 100%);filter:drop-shadow(0 2px 0 #F6C615)}
+/* short windows (e.g. 595x546): tighten the letter so «Урилгаа баталгаажуулах» is never cut */
+@media (min-height:521px) and (max-height:620px){
+ :is(#card,.cardc) .c-logo{height:44px;width:auto}
+ :is(#card,.cardc) .c-kicker{margin-top:6px;margin-bottom:2px}
+ :is(#card,.cardc) .c-title{font-size:clamp(30px,6.6vh,40px);margin-top:0;margin-bottom:0}
+ :is(#card,.cardc) .c-orn{margin-top:2px;margin-bottom:4px}
+ :is(#card,.cardc) .c-text{font-size:15px;line-height:1.42}
+ :is(#card,.cardc) .row{padding-top:6px;padding-bottom:6px}
+ :is(#card,.cardc) .c-sign{margin-top:4px;margin-bottom:8px}
+}
 </style>
 </head>
 <body>
@@ -761,7 +777,8 @@ body.cine #hero,body.cine #stage,body.cine #ticket,body.cine #reset,body.cine #o
 </section>
 </main>
 
-<button id="sound" type="button" aria-pressed="false" aria-label="Хөгжим асаах"><svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+<div id="hoho" aria-hidden="true"><span>Хо хо хо!</span></div>
+<button id="sound" type="button" aria-pressed="false" aria-label="Дуу асаах"><svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
 <button id="openNow" type="button" tabindex="-1" aria-hidden="true"><i aria-hidden="true"></i>Урилга нээх</button>
 <div id="giftCount" aria-live="polite" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.5 9h19v-3.5h-19zM12 5.5v15M12 5.5c-2-3.5-6-3.5-6-1s4 1 6 1c2 0 6 1.5 6-1s-4-2.5-6 1"/></svg><span>Нийт <b id="giftN">0</b> бэлэг</span></div>
 
@@ -1761,6 +1778,8 @@ function santaPath(){
   Sa.deers.forEach(function(D,i){var V=VIG[i];D.v={p:loc(V.a,V.b),ry:ang(V.th),lie:!!V.lie};});
   Sa.hop=new THREE.Vector3(0.62,0,0);
 }
+function nz(t,sd){return vnoise(t+sd*13.7,sd*7.3)*2-1;} /* smooth, non-repeating -1..1 */
+function flick(t,sd,th){var v=vnoise(t+sd*5.1,sd*3.9+11.);return smooth01((v-th)/(1-th));}
 function smooth01(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
 S.santaInfo=function(){return santa?{p:santa.p,landed:santa.landed,vis:santa.root.visible}:null;};
 S.santaLandT=function(){return santa?santa.t0+santa.dur:0;};
@@ -1802,6 +1821,8 @@ function stepSanta(dt,t,it){
     if(Sa.landed||!Sa.flew)tail.copy(Sa.L).addScaledVector(fwd,-0.45*Sa.sc).addScaledVector(side,zz);
     m.position.copy(tail).addScaledVector(fwd,-len/2);m.position.y=groundH(m.position.x,m.position.z)+0.02;m.rotation.y=Sa.yawL;m.scale.set(len,1,0.07*Sa.sc);});
   var since=Sa.landed?((still||!Sa.flew)?99:t-Sa.land):-1;var dip=(since>=0&&since<1.6)?-0.05*Math.exp(-since*3.2)*Math.sin(since*9):0;Sa.root.position.y+=dip;
+  var lw=(since>=0&&since<2.5&&!still&&Sa.flew)?Math.exp(-since*4.2)*Math.sin(since*13):0;
+  Sa.sleigh.scale.set(1+0.045*lw,1-0.09*lw,1+0.045*lw);Sa.sleigh.rotation.z=(since>=0&&!still&&Sa.flew)?0.035*Math.exp(-since*2.2)*Math.sin(since*6.5):0;
   var amp=Math.min(1,spd*1.5),gm=smooth01((spd-0.25)/0.55),freq=4.6+3.4*gm;
   /* ---- reindeer: harness → walk to their spot → idle (one lies down) ---- */
   var fedI=0;
@@ -1817,16 +1838,18 @@ function stepSanta(dt,t,it){
       L.g.rotation.z=a*sw*(1-lk)+fold[0]*lk;L.low.rotation.z=((L.rear?-Math.max(0,a):Math.max(0,-a))*1.0*a2)*(1-lk)+fold[1]*lk;});
     var idle=still?1:smooth01(1-a2*3),br=Math.sin(t*1.6+D.ph);
     D.tor.position.y=-0.3*(0.45*k1+0.55*k2)+Math.abs(Math.sin(ph))*0.035*a2*g2+Math.abs(Math.sin(ph*2))*0.01*a2*(1-g2)+br*0.004*idle;
-    D.tor.rotation.z=Math.sin(ph+0.6)*0.09*a2*g2-0.32*(k1-k2)+0.03*k2;D.tor.scale.set(1,1+br*0.015*idle,1+br*0.015*idle);
+    var dsq=(since>=0&&since<2&&!still&&Sa.flew)?Math.exp(-(since-0.03*i)*4.5)*Math.sin(Math.max(0,since-0.03*i)*12)*0.06:0;
+    D.tor.rotation.z=Math.sin(ph+0.6)*0.09*a2*g2-0.32*(k1-k2)+0.03*k2;D.tor.scale.set(1+dsq*0.4,(1+br*0.015*idle)*(1-dsq),(1+br*0.015*idle)*(1+dsq*0.4));
     var settled=since<0?0:smooth01((since-DEER_GO[i]-DEER_DUR[i])/0.8),look=(i===fedI?settled:0),nib=(i===fedI&&!still)?pulse(t,2.4,0.55,0)*look:0;
     D.nk.rotation.z=-Math.sin(ph+0.6)*0.13*a2*g2+idle*(0.05*Math.sin(t*0.9+D.ph)+0.07*Math.max(0,Math.sin(t*0.37+D.ph*2)))*(1-look)-0.18*look-0.12*nib+0.12*ly;
     /* settled deer turn their faces a little toward the viewer */
     var toView=settled*(V.ry>0?0.45:-0.45)*0;D.nk.rotation.y=0;
-    D.hd.rotation.y=idle*0.28*Math.sin(t*0.45+D.ph*1.7)*(1-look)+settled*(i%2?-0.35:0.35)*(V.lie?0.6:1)*(1-look);D.hd.rotation.x=0.12*Math.sin(t*0.31+D.ph)*idle;
-    var fl=still?0:pulse(t,3.3+i*0.7,0.25,D.ph*2);
+    D.hd.rotation.y=idle*(still?0:0.34*nz(t*0.32,D.ph+i))*(1-look)+settled*(i%2?-0.35:0.35)*(V.lie?0.6:1)*(1-look);D.hd.rotation.x=(still?0:0.1*nz(t*0.27,D.ph*2+i+4))*idle;
+    var fl=still?0:flick(t*1.7,D.ph+i*2.3,0.78);
     D.ears.forEach(function(e){var sd=e.userData.sd;e.rotation.set(0.5*sd+sd*0.4*amp-sd*0.55*fl,0,-0.2-0.3*amp);});
     var bl=still?0:pulse(t,D.blink+2.2,0.16,D.ph*3);D.eyes.forEach(function(e){e.scale.y=1-0.93*bl;});
-    D.tail.rotation.y=Math.sin(t*(still?0:7)+D.ph)*0.6*idle*(0.4+0.6*Math.max(0,Math.sin(t*0.6+D.ph)));
+    D.tail.rotation.y=still?0:Math.sin(t*9+D.ph)*0.65*idle*flick(t*0.9,D.ph*3+i,0.6);
+    if(!still&&!V.lie&&i!==fedI&&settled>0.99){var pw=flick(t*0.35,D.ph*5+i*1.9,0.86),L0=D.legs[i%2];L0.g.rotation.z+=-0.55*pw;L0.low.rotation.z+=1.0*pw;D.tor.rotation.z+=0.03*pw;}
     var c=Sa.cs[i];c.position.set(P.x+0.0,P.y+0.012,P.z);c.scale.set(0.7*(1+0.25*ly),1,0.42*(1+0.3*ly));c.rotation.y=ry;c.material.opacity=0.45*smooth01(since/0.6);});
   Sa.traces.material.opacity=since<0?1:1-smooth01((since-0.05)/0.3);Sa.traces.visible=Sa.traces.material.opacity>0.01;
   /* ---- Santa: seat → hop over the side → walk to the centre spot → face the viewer ---- */
@@ -1850,17 +1873,20 @@ function stepSanta(dt,t,it){
   Sa.leanV+=((leanT-Sa.lean)*60-Sa.leanV*9)*dt;Sa.lean+=Sa.leanV*dt;Sa.sG.rotation.z=-Sa.lean;
   /* arms: carrots in front of the belly; offers one to the reindeer on his right, waves now and then */
   var cyc=still?0:((t-(Sa.land||0))%11+11)%11,wave=(since<5||still)?0:smooth01((cyc-7)/0.6)*(1-smooth01((cyc-9.6)/0.6));
-  var offer=still?0:settledS*pulse(t,5.5,2.2,1.0)*(1-wave),wv=Math.sin(t*8);
+  var offer=still?0:settledS*pulse(t,5.5,2.2,1.0)*(1-wave),wv=Math.sin(t*8)*0.8+Math.sin(t*8-0.9)*0.25;
   Sa.arms.forEach(function(A){var H=_v4.set(0.27,0.6,0.095*A.s);
     if(A.s<0){H.x+=0.12*offer;H.y+=0.1*offer;H.z-=0.2*offer;}
     if(A.s>0&&wave>0){H.set(0.27-0.12*wave,0.6+0.55*wave+0.04*wv*wave,0.095+0.2*wave+0.05*wv*wave);}
     if(!stand&&sitK>0.5){H.y+=0.02;}
+    if(envL>0&&!(A.s>0&&wave>0)){H.y+=(0.03*hp+0.02*envL)*lk;H.x+=0.015*envL*lk;}
     var Hc=H.clone();poseArm(A,Hc);A.bunch.rotation.set(0,0,(A.s>0?wave*0.4:0));});
-  var ch=still?0:pulse(t,6.5,1.1,1.3)*settledS,bob=Math.abs(Math.sin(t*15))*0.025*ch+Math.abs(Math.sin(Sa.wph))*0.03*walkS;
-  Sa.sG.position.y=bob;
-  Sa.head.rotation.set((still?0:0.05*Math.sin(t*1.1))*(1-walkS)+0.1*ch*Math.sin(t*15),(still?0:0.18*Math.sin(t*0.43))*settledS-0.25*offer,Sa.lean*0.4+0.1*ch);
+  var lt=Sa.laughT==null?-1:t-Sa.laughT,lk=still?0.3:1,envL=lt<0?0:smooth01(lt/0.14)*(1-smooth01((lt-1.05)/0.45)),hp=0;
+  if(lt>=0&&lt<1.6)[[0,0.3],[0.36,0.3],[0.72,0.5]].forEach(function(h){var x=(lt-h[0])/h[1];if(x>0&&x<1)hp+=Math.sin(Math.PI*x);});
+  var ch=still?0:pulse(t,6.5,1.1,1.3)*settledS*(1-envL),bob=Math.abs(Math.sin(t*15))*0.025*ch+Math.abs(Math.sin(Sa.wph))*0.03*walkS;
+  Sa.sG.position.y=bob+0.022*hp*lk;Sa.sG.rotation.z+=0.09*envL*lk;
+  Sa.head.rotation.set((still?0:0.05*Math.sin(t*1.1))*(1-walkS)+0.1*ch*Math.sin(t*15),(still?0:0.18*Math.sin(t*0.43))*settledS-0.25*offer,Sa.lean*0.4+0.1*ch+(0.3*envL+0.07*hp)*lk);
   var hatT=-Sa.lean*1.2+amp*0.25+bob*3;Sa.hatV+=((hatT-Sa.hat)*70-Sa.hatV*7)*dt;Sa.hat+=Sa.hatV*dt;Sa.hat2.rotation.set(-0.95,0,still?0:Sa.hat);
-  Sa.jigV+=(-Sa.jig*90-Sa.jigV*8)*dt;Sa.jig+=Sa.jigV*dt;var js=1+Sa.jig*0.06+ch*0.02*Math.sin(t*15);Sa.sG.scale.set(1/Math.sqrt(js),js,1/Math.sqrt(js));
+  Sa.jigV+=(-Sa.jig*90-Sa.jigV*8)*dt;Sa.jig+=Sa.jigV*dt;var js=1+Sa.jig*0.06+ch*0.02*Math.sin(t*15)+0.032*envL*lk*Math.sin(lt*2*Math.PI*6.5)*(0.5+0.5*hp);Sa.sG.scale.set(1/Math.sqrt(js),js,1/Math.sqrt(js));
   var c6=Sa.cs[5];c6.position.set(Sa.piv.position.x,Sa.piv.position.y+0.012-Math.max(0,Sa.piv.position.y-(VS.p.y)),Sa.piv.position.z);c6.position.y=Math.min(Sa.piv.position.y,VS.p.y)+0.012;
   c6.scale.set(0.6,1,0.6);c6.material.opacity=0.5*smooth01((since-1.6)/0.5)*(1-0.6*Math.sin(Math.PI*hk));
   Sa.shd.position.set(gp.x+0.7*Sa.sc*Math.cos(Sa.root.rotation.y),gh+0.02,gp.z-0.7*Sa.sc*Math.sin(Sa.root.rotation.y));
@@ -1869,6 +1895,11 @@ function stepSanta(dt,t,it){
     burst(back,{n:small?4:7,speed:0.35,life:1.3,size:0.09,color:[1,0.85,0.45],color2:[1,0.97,0.85],g:0.35});}}
 }
 S.setIntroTime=function(it){S._it=it;};
+S.laugh=function(){if(santa)santa.laughT=U.uTime.value;};
+S.santaHead=function(){if(!santa||!santa.root.visible||!camera)return null;var v=new THREE.Vector3();santa.head.updateWorldMatrix(true,false);santa.head.getWorldPosition(v);
+  var up=0.2*(santa.sc||1.9);v.y+=up;var c=v.clone().project(camera);if(c.z>1)return null;return {x:(c.x*0.5+0.5)*W,y:(-c.y*0.5+0.5)*H};};
+S.hitSanta=function(cx,cy){try{if(!santa||!santa.root.visible||!camera)return false;var rc=new THREE.Raycaster(),m=new THREE.Vector2(cx/W*2-1,-(cy/H)*2+1);rc.setFromCamera(m,camera);
+  santa.root.updateMatrixWorld(true);var b=new THREE.Box3().setFromObject(santa.piv);b.expandByScalar(0.12);return !!rc.ray.intersectBox(b,new THREE.Vector3());}catch(e){return false;}};
 
 /* ---------- atmosphere: soft haze layers + moonlight shafts; sparkles on ornaments and the star ---------- */
 var hazeU={uTime:U.uTime,uMove:{value:1}};
@@ -2084,10 +2115,26 @@ var Music=(function(){
     parts.forEach(function(r,i){var o=ctx.createOscillator(),gg=ctx.createGain();o.type='sine';o.frequency.value=f0*r*(1+Math.random()*0.01);
       gg.gain.setValueAtTime(0.0001,at);gg.gain.linearRampToValueAtTime(0.5/(i+1),at+0.003);gg.gain.exponentialRampToValueAtTime(0.0001,at+0.16+0.18/(i+1));o.connect(gg);gg.connect(out);o.start(at);o.stop(at+0.4);});
     noise(at,0.07,7000,'highpass',g*0.5);}
-  var NB=null;function noise(at,len,f,type,g,q){if(!NB){NB=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);var d=NB.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  var NB=null;function noise(at,len,f,type,g,q,dst){if(!NB){NB=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);var d=NB.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
     var s=ctx.createBufferSource();s.buffer=NB;var fl=ctx.createBiquadFilter();fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;var gg=ctx.createGain();
-    gg.gain.setValueAtTime(0.0001,at);gg.gain.linearRampToValueAtTime(g,at+0.004);gg.gain.exponentialRampToValueAtTime(0.0001,at+len);s.connect(fl);fl.connect(gg);gg.connect(sfx);s.start(at,Math.random()*1.5);s.stop(at+len+0.02);}
+    gg.gain.setValueAtTime(0.0001,at);gg.gain.linearRampToValueAtTime(g,at+0.004);gg.gain.exponentialRampToValueAtTime(0.0001,at+len);s.connect(fl);fl.connect(gg);gg.connect(dst||sfx);s.start(at,Math.random()*1.5);s.stop(at+len+0.02);}
   function jingle(level){if(!ready())return;var t=ctx.currentTime+0.02,l=level==null?1:level;for(var i=0;i<12;i++){var a=t+i*0.085+Math.random()*0.025;bell(a,0.05*l*(1-i/16));if(i%3===0)bell(a+0.03,0.03*l);}}
+  /* Santa's "Ho ho ho": synthesized (no recorded audio). A deep, slightly chorused sawtooth voice with a falling, bouncy
+     pitch per syllable, a breathy "h" onset, and an "o" vowel shaped by a parallel formant bank, plus a little room reverb. */
+  function hoho(){try{if(ctx&&on&&ctx.state==='suspended'){ctx.resume().then(function(){if(ctx.state==='running')hoho();},function(){});return true;}
+    if(!ctx||ctx.state!=='running')return false;
+    var t0=ctx.currentTime+0.03,out=ctx.createGain();out.gain.value=0.85;out.connect(sfx);var wv=ctx.createGain();wv.gain.value=0.55;out.connect(wv);wv.connect(wet);
+    var bus=ctx.createGain();[[390,5,1.0],[760,7,0.6],[2400,10,0.13],[3200,12,0.05]].forEach(function(f){var b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=f[0];b.Q.value=f[1];
+      var g=ctx.createGain();g.gain.value=f[2]*2.6;bus.connect(b);b.connect(g);g.connect(out);});
+    var lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;var lg=ctx.createGain();lg.gain.value=0.4;bus.connect(lp);lp.connect(lg);lg.connect(out);
+    [[0,0.27,1,1],[0.36,0.27,0.94,0.94],[0.72,0.52,0.9,0.86]].forEach(function(h){var at=t0+h[0],d=h[1],f0=124*h[3];
+      noise(at-0.04,0.1,1500,'bandpass',0.16*h[2],1.1,out);
+      [1,1.007].forEach(function(det,j){var o=ctx.createOscillator(),g=ctx.createGain(),lv=0.3*h[2]*(j?0.55:1);o.type='sawtooth';
+        o.frequency.setValueAtTime(f0*1.2*det,at);o.frequency.exponentialRampToValueAtTime(f0*det,at+0.09);o.frequency.exponentialRampToValueAtTime(f0*0.84*det,at+d);
+        var vb=ctx.createOscillator(),vg=ctx.createGain();vb.frequency.value=5.2+j;vg.gain.value=f0*0.018;vb.connect(vg);vg.connect(o.frequency);
+        g.gain.setValueAtTime(0.0001,at);g.gain.linearRampToValueAtTime(lv,at+0.035);g.gain.setValueAtTime(lv,at+d*0.4);g.gain.exponentialRampToValueAtTime(0.0001,at+d);
+        o.connect(g);g.connect(bus);o.start(at);vb.start(at);o.stop(at+d+0.06);vb.stop(at+d+0.06);});});
+    return true;}catch(e){return false;}}
   function ready(){return ctx&&on&&ctx.state==='running';}
   /* lucky-draw sound effects (played only while sound is on) */
   function duck(lv,tm){if(!ctx||!on)return;var n=ctx.currentTime;master.gain.cancelScheduledValues(n);master.gain.setValueAtTime(Math.max(0.0001,master.gain.value),n);master.gain.exponentialRampToValueAtTime(Math.max(0.0001,vol*lv),n+(tm||0.6));}
@@ -2098,7 +2145,7 @@ var Music=(function(){
   function reveal(){if(!ready())return;var t=ctx.currentTime+0.02;noise(t,1.9,5200,'highpass',0.22);tom(t,0.5);
     [72,76,79,84,88].forEach(function(m,i){note({m:m,d:1.2,k:'mel'},t+0.06+i*0.07);});for(var i=0;i<8;i++)bell(t+0.1+i*0.06,0.035);}
   function tick(){if(!ready())return;noise(ctx.currentTime+0.01,0.03,3200,'bandpass',0.08,2);}
-  return {start:start,stop:stop,playing:function(){return on;},jingle:jingle,drumroll:drumroll,reveal:reveal,tick:tick,duck:duck,state:function(){return ctx?ctx.state:'none';}};
+  return {hoho:hoho,start:start,stop:stop,playing:function(){return on;},jingle:jingle,drumroll:drumroll,reveal:reveal,tick:tick,duck:duck,state:function(){return ctx?ctx.state:'none';}};
 })();
 
 (function(){
@@ -2334,6 +2381,7 @@ function perFrame(dt){
 function tick(dt){
   T+=dt; runTweens(); stepFold(dt); perFrame(dt);
   if(glOn&&(!adminOpen||adm.cine)) Scene.update(dt,T);
+  hoStep();
   drawLayer(LB,dt);drawLayer(LT,dt);
 }
 function loop(now){
@@ -2509,6 +2557,7 @@ function partsTf(dy,op){
 function open(){
   if(stage!=='env')return;
   stage='opening';
+  setTimeout(hoho,0);
   clearTimeout(msgTimer);
   choices.classList.add('gone'); ask.classList.remove('show');
   dec.classList.add('rm'); dec.classList.remove('show'); dec.blur();
@@ -3082,10 +3131,28 @@ $('xlsxBtn').addEventListener('click',function(){
 /* ---------- background music: on by default, starts at the very first interaction, plays through every stage ---------- */
 var SOUND_KEY='tszg-tailan-hural-2026-music-v6';
 function soundPref(){try{return localStorage.getItem(SOUND_KEY)||'on';}catch(e){return 'on';}}
+/* Santa's "Ho ho ho": synthesized laugh + speech bubble + physical laugh; on the open tap and on taps on Santa (1.5 s debounce) */
+var hoLast=-9,hoT0=-1,hoA=null,hoEl=null,hoW=0;
+function hoho(){try{if(T-hoLast<1.5)return;hoLast=T;
+  if(soundOn())Music.hoho();
+  if(glOn&&Scene.laugh)Scene.laugh();
+  hoEl=hoEl||$('hoho');if(!hoEl)return;var sp=hoEl.firstElementChild;if(hoA)hoA.cancel();
+  var K=RM?[{transform:'scale(.9)',opacity:0},{transform:'scale(1)',opacity:1,offset:.12},{transform:'scale(1)',opacity:1,offset:.8},{transform:'scale(1)',opacity:0}]
+   :[{transform:'scale(.25) rotate(-12deg)',opacity:0,easing:'cubic-bezier(.2,.9,.3,1.25)'},{transform:'scale(1.12) rotate(4deg)',opacity:1,offset:.13,easing:'ease-in-out'},
+     {transform:'scale(.96) rotate(-3deg)',offset:.23,easing:'ease-in-out'},{transform:'scale(1.03) rotate(2.2deg)',offset:.34,easing:'ease-in-out'},
+     {transform:'scale(1) rotate(-1.4deg)',offset:.48,easing:'ease-in-out'},{transform:'scale(1) rotate(.8deg)',opacity:1,offset:.78,easing:'ease-in'},
+     {transform:'scale(.94) translateY(-10px) rotate(0deg)',opacity:0}];
+  hoA=sp.animate(K,{duration:2100,fill:'both'});hoA.pause();hoA.currentTime=0;hoT0=T;hoW=0;hoStep();hoEl.style.visibility='visible';
+}catch(e){}}
+function hoStep(){if(hoT0<0||!hoEl)return;try{var e=T-hoT0;if(e>=2.1){hoEl.style.visibility='hidden';hoT0=-1;if(hoA){hoA.cancel();hoA=null;}return;}
+  hoA.currentTime=e*1000;var p=glOn&&Scene.santaHead?Scene.santaHead():null;if(!p){hoEl.style.opacity='0';return;}hoEl.style.opacity='';
+  if(!hoW)hoW=hoEl.offsetWidth||120;var hh=hoEl.offsetHeight||48,x=Math.max(8,Math.min(W-hoW-8,p.x-18)),y=Math.max(8,p.y-hh-6);
+  hoEl.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0)';hoEl.firstElementChild.style.setProperty('--tx',Math.max(10,Math.min(hoW-26,p.x-x-8)).toFixed(0)+'px');}catch(_){}}
 function soundOn(){return soundPref()==='on'&&!window.__qaNoAudio;}
-function setSoundUI(p){var b=$('sound');b.classList.toggle('on',p);b.setAttribute('aria-pressed',p?'true':'false');b.setAttribute('aria-label',p?'Хөгжим унтраах':'Хөгжим асаах');}
+function setSoundUI(p){var b=$('sound');b.classList.toggle('on',p);b.setAttribute('aria-pressed',p?'true':'false');b.setAttribute('aria-label',p?'Дуу унтраах':'Дуу асаах');}
 function musicOn(){if(window.__qaNoAudio)return;if(Music.start())setSoundUI(true);}
 function musicOff(){Music.stop();setSoundUI(false);}
+document.addEventListener('click',function(e){if(adminOpen||!glOn)return;var t=e.target;if(t!==$('gl')&&(t.closest('button,a,input,textarea,select,label,[role=button],#card,#env,#admin,.paper')||document.elementsFromPoint(e.clientX,e.clientY).indexOf($('gl'))<0))return;if(glOn&&Scene.hitSanta&&Scene.hitSanta(e.clientX,e.clientY))hoho();});
 $('sound').addEventListener('click',function(e){e.stopPropagation();var p=!(Music.playing()&&Music.state()==='running');try{localStorage.setItem(SOUND_KEY,p?'on':'off');}catch(_){}if(p)musicOn();else musicOff();});
 var GEST=['pointerdown','touchstart','touchend','mousedown','click','keydown','wheel','scroll'];
 function unlockAudio(e){
@@ -3136,7 +3203,7 @@ function boot(){
   document.addEventListener('pointerdown',function(e){if(stage!=='intro'||adminOpen||!heroShown||e.target.closest('#brand,#admin,#openNow'))return;
     var r=treeEnvRect(),m=28;if(r&&e.clientX>=r.x-m&&e.clientX<=r.x+r.w+m&&e.clientY>=r.y-m&&e.clientY<=r.y+r.h+m)skipIntro();});
 }
-window.__qa={stow:function(){return stowLetter();},freeze:function(b){frozen=b;},step:function(dt){tick(dt);},stage:function(){return stage;},T:function(){return T;},IT:function(){return IT;},
+window.__qa={hoho:function(){hoLast=-9;hoho();},stow:function(){return stowLetter();},freeze:function(b){frozen=b;},step:function(dt){tick(dt);},stage:function(){return stage;},T:function(){return T;},IT:function(){return IT;},
   launch:function(){IT=LAUNCH_AT;},skip:skipIntro,glOn:function(){return glOn;},data:function(){return DATA;},info:function(){return glOn?Scene.info():null;},dpr:function(){return dprNow;}};
 var fontsReady=document.fonts&&document.fonts.load?Promise.all(['400 30px ScriptE'].map(function(f){return document.fonts.load(f).catch(function(){});})):Promise.resolve();
 /* a stored entry that the organisers deleted no longer locks this device */
