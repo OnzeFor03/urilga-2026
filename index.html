@@ -2283,20 +2283,34 @@ function renderFrame(){renderer.info.reset();
   pass(post.bright,post.main,post.a);blur2(post.a,post.b,post.a);
   if(tier==='high'){pass(post.blur,post.a,post.c);blur2(post.c,post.d,post.c);post.comp.uniforms.uK.value.set(0.88,0.84);}else post.comp.uniforms.uK.value.set(1.2,0);
   post.comp.uniforms.tA.value=post.a.texture;post.comp.uniforms.tC.value=(tier==='high'?post.c:post.a).texture;pass(post.comp,post.main,null);sceneInfo.total=renderer.info.render.calls;}
-S.setTier=function(tq){if(tq===tier)return;tier=tq;if(post){['main','a','b','c','d'].forEach(function(k){post[k].dispose();});post=null;}buildPost();};
+S.setTier=function(tq){if(tq===tier)return;tier=tq;if(post){['main','a','b','c','d'].forEach(function(k){post[k].dispose();});post=null;}buildPost();S.warm();};
+/* smoothness: compile every shader program and upload every texture/buffer once, up front (behind the loading veil),
+   so nothing compiles the first time Santa, the letters or a gift appears mid-animation. Lights keep their real on/off state,
+   so the compiled programs are exactly the ones the normal frames use. */
+S.warm=function(){if(!S.ok)return 0;var t0=performance.now();try{buildLetters();
+  var lit=[],hid=[],fc=[];scene.traverseVisible(function(o){if(o.isLight)lit.push(o);});
+  scene.traverse(function(o){if(o!==scene&&!o.visible){hid.push(o);o.visible=true;}if(o.frustumCulled&&(o.isMesh||o.isPoints||o.isSprite||o.isLine)){fc.push(o);o.frustumCulled=false;}});
+  var lo=[];scene.traverse(function(o){if(o.isLight&&o.visible&&lit.indexOf(o)<0){lo.push(o);o.visible=false;}});
+  renderer.setRenderTarget(post?post.main:null);renderer.render(scene,camera);
+  hid.forEach(function(o){o.visible=false;});lo.forEach(function(o){o.visible=true;});fc.forEach(function(o){o.frustumCulled=true;});
+  renderFrame();renderer.setRenderTarget(null);}catch(e){}
+  return performance.now()-t0;};
 /* ---------- public API ---------- */
 S.init=function(canvas,opts){
   small=!!opts.small;still=!!opts.still;
-  var tier0=opts.tier||(small?'med':'high'),aa=(tier0==='low');
+  var tier0=opts.tier||(small||opts.lite?'med':'high'),aa=(tier0==='low');
   try{var gl=canvas.getContext('webgl2',{antialias:aa,alpha:false,powerPreference:'high-performance'})||canvas.getContext('webgl',{antialias:aa,alpha:false});
     if(!gl)return false;renderer=new THREE.WebGLRenderer({canvas:canvas,context:gl,antialias:aa,alpha:false});}catch(e){return false;}
+  /* older / low-power mobile GPUs start on the lighter tier (same look as on phones) */
+  try{var dri=gl.getExtension('WEBGL_debug_renderer_info');S.gpu=dri?String(gl.getParameter(dri.UNMASKED_RENDERER_WEBGL)):'';
+    if(!opts.tier&&/Mali-(4|T|G3|G5[0-2])|Adreno \(TM\) [1-5]\d\d|PowerVR|Intel\(R\) HD Graphics [2-5]\d\d\b/i.test(S.gpu))opts.lite=true;}catch(e){}
   renderer.setClearColor(FOG,1);
   scene=new THREE.Scene();scene.fog=new THREE.FogExp2(FOG,FOGD);
   camera=new THREE.PerspectiveCamera(FOV,1,0.1,900);scene.add(camera);
   scene.add(new THREE.HemisphereLight(0x4a5f9a,0x1a1f33,0.55));
   var moonL=new THREE.DirectionalLight(0xa8bcff,0.55);moonL.position.copy(U.uMoonDir.value).multiplyScalar(30);scene.add(moonL);
   var rimL=new THREE.DirectionalLight(0x8fb2ff,0.6);rimL.position.set(-6,7,-14);scene.add(rimL);
-  tier=opts.tier||(small?'med':'high');renderer.info.autoReset=false;
+  tier=opts.tier||(small||opts.lite?'med':'high');renderer.info.autoReset=false;
   buildEnv();buildWorld();buildRocks();buildTree();buildSnow();buildFx();buildGifts();buildSanta();
   buildAtmos(S._orn||[]);hazeU.uMove.value=still?0:1;buildPost();
   S.ok=true;
@@ -2680,7 +2694,7 @@ function layout(){
 /* ---------- 2D confetti (behind cards) + sparkles (on top) ---------- */
 function Layer(id){this.c=$(id);this.x=this.c.getContext('2d');this.P=[];this.dirty=false;}
 var LB=new Layer('fx2d'), LT=new Layer('fx2dTop'), cD=1;
-function sizeConfetti(){cD=Math.min(window.devicePixelRatio||1,2);[LB,LT].forEach(function(L){L.c.width=Math.round(W*cD);L.c.height=Math.round(H*cD);L.dirty=true;});}
+function sizeConfetti(){cD=Math.min(window.devicePixelRatio||1,IS_TOUCH?1.5:2);[LB,LT].forEach(function(L){L.c.width=Math.round(W*cD);L.c.height=Math.round(H*cD);L.dirty=true;});}
 var CCOL=['#F6C615','#FFE38A','#FFF4CF','#f3e6c8','#b3261e','#F6C615','#7F96E6'];
 function confetti(x,y,n,opt){
   opt=opt||{}; var L=opt.top?LT:(opt.sparkle?LT:LB);
@@ -2712,6 +2726,28 @@ function drawLayer(L,dt){
 /* ---------- main loop ---------- */
 var bobA=0, bobY=0, bobR=0, tilt={x:0,y:0}, tiltT={x:0,y:0}, tiltOn=false;
 var fpsAcc=0, fpsN=0, dprDrops=0;
+/* frame-rate governor. Quality only ever steps down, and only while the change cannot be seen:
+   under the opening veil (first second), behind the static invitation card / form, or while the organiser panel covers the scene.
+   (Stepping down mid-shot is what used to show as a visible 'pop'.) */
+var gov={cal:[],calDone:false,pend:0,ema:0.016,full:true,flip:0,qOff:/[?&]q=/.test(location.search)};
+function govMasked(){return T<1.0||adminOpen||stage==='card'||stage==='form';}
+function govApply(){
+  if(gov.pend<=0||!govMasked())return;gov.pend=0;
+  if(dprNow>1.01){dprNow=Math.max(1,dprNow*0.75);dprDrops++;Scene.resize(W,H,dprNow);}
+  else if(Scene.setTier&&!gov.qOff){var ti=Scene.info().tier;if(ti==='high')Scene.setTier('med');else if(ti==='med'&&dprDrops>=2)Scene.setTier('low');}}
+function govern(raw){
+  gov.ema+=(raw-gov.ema)*0.08;
+  if(!gov.calDone){ /* calibration while the veil is still opaque */
+    if(T>0.25)gov.cal.push(raw);
+    if(T>=0.95){gov.calDone=true;if(gov.cal.length>=4){var c=gov.cal.slice().sort(function(a,b){return a-b;}),med=c[c.length>>1];
+      if(med>0.024&&dprNow>1.01){dprNow=Math.max(1,dprNow*(med>0.04?0.6:0.75));dprDrops++;Scene.resize(W,H,dprNow);}
+      if(med>0.045&&!gov.qOff&&Scene.info().tier==='high')Scene.setTier('med');
+      gov.ema=Math.min(gov.ema,0.03);}}
+    return;}
+  /* full-rate 3D behind the card unless the device is clearly struggling (hysteresis, at most one switch per ~2 s) */
+  gov.flip++;if(gov.flip>120){if(gov.full&&gov.ema>0.027){gov.full=false;gov.flip=0;}else if(!gov.full&&gov.ema<0.019){gov.full=true;gov.flip=0;}}
+  if(T>3&&dprDrops<3){fpsAcc+=raw;fpsN++;if(fpsN>=90){if(fpsAcc/fpsN>0.034)gov.pend=1;fpsAcc=0;fpsN=0;}}
+  govApply();}
 function perFrame(dt){
   if(stage==='intro'&&!adminOpen) introStep(dt);
   if(stage==='env'){
@@ -2726,7 +2762,8 @@ var hfT=false,sceneDt=0;
 function tick(dt){
   T+=dt; runTweens(); stepFold(dt); perFrame(dt);
   if(glOn&&(!adminOpen||adm.cine)){
-    if(stage==='card'||stage==='form'||stage==='confirm'){hfT=!hfT;sceneDt+=dt;if(hfT){Scene.update(sceneDt,T);sceneDt=0;}}
+    /* half-rate 3D only behind the static card on a device that is struggling; otherwise every frame (no 30 fps judder) */
+    if(!gov.full&&(stage==='card'||stage==='form'||stage==='confirm')){hfT=!hfT;sceneDt+=dt;if(hfT){Scene.update(sceneDt,T);sceneDt=0;}}
     else{Scene.update(dt+sceneDt,T);sceneDt=0;}
   }
   hoStep();
@@ -2736,7 +2773,7 @@ function loop(now){
   raf=requestAnimationFrame(loop);
   var raw=last?(now-last)/1000:0.016, dt=Math.min(0.05,Math.max(0,raw)); last=now;
   if(frozen)return;
-  if(glOn&&T>3&&dprDrops<2&&raw<0.5){fpsAcc+=raw;fpsN++;if(fpsN>=90){if(fpsAcc/fpsN>0.034){if(dprNow>1){dprNow=Math.max(1,dprNow*0.72);dprDrops++;Scene.resize(W,H,dprNow);}if((dprDrops>=2||dprNow<=1)&&Scene.setTier&&!/[?&]q=/.test(location.search))Scene.setTier('low');}fpsAcc=0;fpsN=0;}}
+  if(glOn&&raw>0&&raw<0.5)govern(raw);
   tick(dt);
 }
 function startLoop(){if(!raf){last=0;raf=requestAnimationFrame(loop);}}
@@ -3802,13 +3839,13 @@ window.addEventListener('resize',function(){var w=innerWidth,h=innerHeight;
 function boot(){
   W=innerWidth;H=innerHeight;
   var canvas=$('gl');
-  if(window.THREE&&window.Scene){try{var qp=(location.search.match(/[?&]q=(high|med|low)/)||[])[1];glOn=Scene.init(canvas,{small:Math.min(W,H)<600||W*H<600000,still:RM,tier:qp||(RM?'med':null)});}catch(e){glOn=false;}}
+  if(window.THREE&&window.Scene){try{var qp=(location.search.match(/[?&]q=(high|med|low)/)||[])[1];glOn=Scene.init(canvas,{small:Math.min(W,H)<600||W*H<600000,lite:IS_TOUCH,still:RM,tier:qp||(RM?'med':null)});}catch(e){glOn=false;}}
   if(!glOn){body.classList.add('nogl');HERO_AT=0.3;LAUNCH_AT=HERO_AT+WAIT_AFTER_HERO;}
   else{Scene.onLost=function(){glOn=false;body.classList.remove('gl-on');body.classList.add('nogl');applyTree(true);};}
   var saved=load();
   if(saved)stage='restored';
   layout();
-  if(glOn){Scene.setGifts([],null);introApply(stage==='restored'?LAUNCH_AT:0);if(stage==='restored')Scene.setGlide(0);Scene.update(0.016,0);body.classList.add('gl-on');}
+  if(glOn){Scene.setGifts([],null);introApply(stage==='restored'?LAUNCH_AT:0);if(stage==='restored')Scene.setGlide(0);if(Scene.warm)window.__warmMs=Math.round(Scene.warm());Scene.update(0.016,0);body.classList.add('gl-on');}
   started=true;
   loadList();
   requestAnimationFrame(function(){
