@@ -682,6 +682,8 @@ body.lt-read #hero,body.lt-read #ticket,body.lt-read #openNow,body.lt-read #gift
 .alt-item{display:grid;grid-template-columns:1fr auto;gap:10px 14px;align-items:start;padding:12px 14px;border-radius:8px;background:rgba(255,252,243,.72);box-shadow:inset 0 0 0 1px rgba(122,42,31,.25)}
 .alt-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.5;color:#2a1a10;margin:0}
 .alt-t{margin:6px 0 0;font-size:13px;color:#6a5440}
+.alt-who{margin:8px 0 0;font:650 13.5px/1.35 Manrope,Arial,sans-serif;color:#7a2a1f;overflow-wrap:anywhere}
+.alt-who .alt-meta{font-weight:600;color:#6a5440}
 .alt-del{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:99px;border:0;cursor:pointer;font:600 13.5px/1 Manrope,Arial,sans-serif;color:#8e1b16;background:rgba(142,27,22,.1);box-shadow:inset 0 0 0 1px rgba(142,27,22,.35);outline:none}
 .alt-del svg{width:16px;height:16px}
 .alt-del:hover,.alt-del:focus-visible{background:#8e1b16;color:#fff5e6}
@@ -701,8 +703,13 @@ body.lt-read #hero,body.lt-read #ticket,body.lt-read #openNow,body.lt-read #gift
 .bs-title{font-family:'ScriptE',cursive;font-weight:400;text-align:center;font-size:clamp(44px,8.5vh,92px);line-height:1.1;color:#7a2a1f}
 .bs-box{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px 0}
 .bs-text{font-family:'ScriptE',cursive;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;color:#2a1a10;line-height:1.3;max-width:100%}
-.bs-foot{display:flex;justify-content:space-between;gap:12px;font:700 clamp(15px,2.2vh,22px)/1.2 Manrope,Arial,sans-serif;color:#7a2a1f}
-.bs-foot span:first-child{font-family:'ScriptE',cursive;font-weight:400;font-size:clamp(24px,4vh,40px);color:#5a3d22}
+.bs-foot{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px 12px;font:700 clamp(15px,2.2vh,22px)/1.2 Manrope,Arial,sans-serif;color:#7a2a1f}
+.bs-foot span:first-child{font-family:'ScriptE',cursive;font-weight:400;font-size:clamp(22px,3.4vh,40px);color:#5a3d22}
+.bs-foot{align-items:flex-end;flex-wrap:wrap}
+.bs-foot #bsAuthor{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;flex:1 1 14em;min-width:14em;max-width:100%}
+.bs-foot .bs-name{overflow-wrap:break-word}
+.bs-foot #bsCount{flex:0 0 auto;margin-left:auto}
+.bs-foot .bs-meta{font-family:Manrope,Arial,sans-serif;font-weight:700;font-size:clamp(13px,1.8vh,18px);color:#7a2a1f;letter-spacing:0;margin-top:2px}
 .bs-acts{position:absolute;left:0;right:0;bottom:calc(46px + var(--safe-b));display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 .bs-acts .btn-gold,.bs-acts .btn-line{height:54px;padding:0 30px;font-size:17px}
 .bs-acts .btn-line{color:#F3EAD0;box-shadow:inset 0 0 0 1.5px rgba(243,234,208,.55)}
@@ -947,7 +954,7 @@ body.lt-read #hero,body.lt-read #ticket,body.lt-read #openNow,body.lt-read #gift
   <div class="lc-scroll">
    <form id="lwForm" novalidate>
     <h2 class="lc-title" id="lwTitle" tabindex="-1">Нууц захидал</h2>
-    <p class="lc-sub" id="lwSub">Хамт олондоо нэргүйгээр сэтгэлийн үгээ үлдээгээрэй. Таны нэр хэнд ч харагдахгүй.</p>
+    <p class="lc-sub" id="lwSub">Хамт олондоо сэтгэлийн үгээ үлдээгээрэй. Захидал нийтэд нэргүй харагдана. Хэн бичсэнийг зөвхөн зохион байгуулагчид харна.</p>
     <label class="vh" for="lwText">Захидлын текст</label>
     <textarea id="lwText" class="lc-ta" rows="6" maxlength="400" placeholder="Сэтгэлийн үгээ энд бичнэ үү…" autocomplete="off" aria-describedby="lwCnt lwErr"></textarea>
     <div class="lc-meta"><span class="lc-min">10–400 тэмдэгт</span><span id="lwCnt" class="lc-cnt">0 / 400</span></div>
@@ -962,7 +969,7 @@ body.lt-read #hero,body.lt-read #ticket,body.lt-read #openNow,body.lt-read #gift
   <div class="shadow" aria-hidden="true"></div><div class="paper" aria-hidden="true"></div><div class="frame" aria-hidden="true"></div>
   <svg class="lc-seal" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="lsg" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#d9463a"/><stop offset=".55" stop-color="#9a1b16"/><stop offset="1" stop-color="#5e0d0a"/></radialGradient></defs><path d="M32 3c5 0 7 3 12 4s9 5 9 10c1 5 6 7 6 13s-4 8-5 13-3 9-9 11-9 6-14 6-8-4-14-6-9-6-10-11-5-7-5-13 5-8 6-13 4-9 9-10 9-4 15-4z" fill="url(#lsg)"/><circle cx="32" cy="32" r="19" fill="none" stroke="rgba(255,190,170,.4)" stroke-width="1.6"/><path d="M32 18l3.2 8.8 8.8 3.2-8.8 3.2L32 42l-3.2-8.8L20 30l8.8-3.2z" fill="rgba(255,205,185,.55)"/><ellipse cx="23.5" cy="20" rx="6" ry="3.2" transform="rotate(-35 23.5 20)" fill="rgba(255,235,225,.35)"/></svg>
   <div class="lc-scroll" id="lrScroll">
-   <p class="c-kicker">Нэргүй · Хамт олноос</p>
+   <p class="c-kicker">Хамт олноос</p>
    <h2 class="lc-title" id="lrTitle" tabindex="-1">Нууц захидал</h2>
    <div class="c-orn" aria-hidden="true"><svg viewBox="0 0 200 20" fill="none" stroke="#7a2a1f" stroke-linecap="round"><path d="M10 10H74M126 10H190" stroke-width="1" stroke-opacity=".6"/><path d="M74 10c6-7 14-7 16 0s-8 6-8 1M126 10c-6-7-14-7-16 0s8 6 8 1" stroke-width="1.2"/><path d="M100 3l6 7-6 7-6-7z" fill="#b8891a" stroke="none"/></svg></div>
    <p class="lr-text s" id="lrText"></p>
@@ -979,7 +986,7 @@ body.lt-read #hero,body.lt-read #ticket,body.lt-read #openNow,body.lt-read #gift
   <div class="bs-in">
    <h2 class="bs-title">Нууц захидал</h2>
    <div class="bs-box" id="bsTextBox"><p class="bs-text" id="bsText" aria-live="polite"></p></div>
-   <p class="bs-foot"><span>— Нэргүй</span><span id="bsCount"></span></p>
+   <p class="bs-foot"><span id="bsAuthor">— Нэргүй</span><span id="bsCount"></span></p>
   </div>
  </div>
  <div class="bs-acts"><button class="btn-gold" id="bsNext" type="button">Дараагийн захидал</button><button class="btn-line" id="bsExit" type="button">Гарах</button></div>
@@ -3516,7 +3523,7 @@ setSoundUI(false);
   if(ok&&soundOn())musicOn();})();
 document.addEventListener('visibilitychange',function(){if(document.hidden){if(Music.playing()){Music.stop();window.__musicWas=true;}}else if(window.__musicWas){window.__musicWas=false;if(soundOn())musicOn();}});
 
-/* ---------- secret letters (Нууц захидал): anonymous notes hung on the tree ---------- */
+/* ---------- secret letters (Нууц захидал): notes hung on the tree; public list is nameless, organisers can see the author ---------- */
 var LKEY='tszg-tailan-hural-2026-letters-v1', LMINE='tszg-tailan-hural-2026-letters-mine';
 var LN_MIN=10, LN_MAX=400, LN_DEV=3;
 var LET={items:[],sig:'',reading:false,run:0,deck:[],last:null,swv:0,ovi:-1,focusEl:null,wOpen:false,wFocus:null,sending:false};
@@ -3530,7 +3537,9 @@ function setMine(n){try{localStorage.setItem(LMINE,String(n));}catch(e){}}
 /* data layer: shared (Supabase RPC) or local (localStorage) */
 function lcStore(){try{var v=JSON.parse(localStorage.getItem(LKEY)||'null');if(v&&Array.isArray(v.items))return v;}catch(e){}return {seq:0,items:[]};}
 function lcSave(v){try{localStorage.setItem(LKEY,JSON.stringify(v));}catch(e){}}
-function letterNorm(it){var b=cleanLetter(it&&it.body);return b?{id:it.id,body:Array.from(b).slice(0,LN_MAX).join(''),created_at:String(it.created_at||'')}:null;}
+function letterNorm(it){var b=cleanLetter(it&&it.body);if(!b)return null;var o={id:it.id,body:Array.from(b).slice(0,LN_MAX).join(''),created_at:String(it.created_at||'')};if('last_name' in (it||{})||'first_name' in (it||{})||'aimag' in (it||{})||'lucky_number' in (it||{})){o.last_name=String(it.last_name||'');o.first_name=String(it.first_name||'');o.aimag=String(it.aimag||'');o.lucky_number=(it.lucky_number==null||it.lucky_number==='')?'':+it.lucky_number;}return o;}
+function letterAuthor(r){var name=(String(r.last_name||'')+' '+String(r.first_name||'')).trim(),place=String(r.aimag||'').trim(),num=r.lucky_number,has=!!(name||place||(num!=null&&num!==''));return {name:name,place:place,num:(num!=null&&num!=='')?num:'',has:has,line:has?[name,place,(num!=null&&num!==''?'№ '+num:'')].filter(Boolean).join(' · '):'Бүртгэл олдсонгүй'};}
+function fillAuthorEl(el,r,sign){el.textContent='';var a=letterAuthor(r);if(!a.has){el.textContent=sign?'—':'Бүртгэл олдсонгүй';return;}if(!sign){el.textContent=a.line;return;}var n=document.createElement('span');n.className='bs-name';n.textContent='— '+(a.name||'Зочин');el.appendChild(n);if(a.place||a.num!==''){var m=document.createElement('span');m.className='bs-meta';m.textContent=[a.place,a.num!==''?'№ '+a.num:''].filter(Boolean).join(' · ');el.appendChild(m);}}
 function newestFirst(a,b){return String(b.created_at).localeCompare(String(a.created_at))||(+b.id-+a.id);}
 function apiLetters(){
   if(DATA.mode!=='shared')return Promise.resolve(lcStore().items.map(letterNorm).filter(Boolean).sort(newestFirst));
@@ -3698,10 +3707,11 @@ function renderAdmLetters(){
   if(!admL.rows.length){var li=document.createElement('li');li.className='empty';li.textContent='Одоогоор захидал алга.';ul.appendChild(li);return;}
   admL.rows.forEach(function(r){var li=document.createElement('li');li.className='alt-item';li.dataset.id=String(r.id);
     var b=document.createElement('p');b.className='alt-body';b.textContent=r.body;
+    var w=document.createElement('p');w.className='alt-who';w.textContent=letterAuthor(r).line;
     var t=document.createElement('p');t.className='alt-t';t.textContent=fmtDate(r.created_at);
     var d=document.createElement('button');d.type='button';d.className='alt-del';d.innerHTML=TRASH+'<span>Устгах</span>';d.setAttribute('aria-label','Захидал устгах: '+Array.from(r.body).slice(0,40).join(''));
     d.addEventListener('click',function(){askDeleteLetter(r);});
-    var l=document.createElement('div');l.appendChild(b);l.appendChild(t);li.appendChild(l);li.appendChild(d);ul.appendChild(li);});}
+    var l=document.createElement('div');l.appendChild(b);l.appendChild(w);l.appendChild(t);li.appendChild(l);li.appendChild(d);ul.appendChild(li);});}
 function askDeleteLetter(r){
   if(adm.drawing||adm.deleting)return;delMode='let';delRows=[r];delFocus=document.activeElement;
   $('delList').textContent='';var li=document.createElement('li');var ex=Array.from(r.body).slice(0,90).join('')+(cpLen(r.body)>90?'…':'');li.textContent='«'+ex+'»';$('delList').appendChild(li);
@@ -3759,7 +3769,7 @@ function bsRound(){
 function bsShow(lt){
   if(!BS.on)return;BS.ph='show';
   BS.envs.forEach(function(e,i){e.style.transition='opacity .45s ease';e.style.opacity='0';});setTimeout(function(){BS.envs.forEach(function(e){e.style.transition='';});},600);
-  $('bsText').textContent=lt.body;$('bsCount').textContent=Math.min(BS.shown,admL.rows.length)+' / '+admL.rows.length;
+  $('bsText').textContent=lt.body;fillAuthorEl($('bsAuthor'),lt,true);$('bsCount').textContent=Math.min(BS.shown,admL.rows.length)+' / '+admL.rows.length;
   var p=$('bsPaper');p.classList.add('show');bsFit();
   if(!RM&&p.animate)p.animate([{opacity:0,transform:'scale(.4) rotate(-2deg)'},{opacity:1,transform:'scale(1.015)',offset:.72},{opacity:1,transform:'none'}],{duration:700,easing:'cubic-bezier(.2,.85,.3,1)'});
   if(!RM)confetti(W/2,H*0.4,60,{sparkle:true,spread:Math.PI*2,v:480,g:140,life:1.6});
