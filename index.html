@@ -636,17 +636,13 @@ body.cine #hero,body.cine #stage,body.cine #ticket,body.cine #reset,body.cine #o
 #ticket.show .tk-acts{pointer-events:auto}
 @media (min-aspect-ratio:1/1){.tk-acts{justify-content:flex-start}}
 @media (max-width:460px),(max-height:520px) and (orientation:landscape){.tk-acts{flex-wrap:nowrap;gap:8px}.tk-acts .btn-letter{padding:0 10px;font-size:14px;white-space:nowrap;min-width:0}.tk-acts .btn-letter svg{display:none}}
-#introActs{position:fixed;z-index:13;right:calc(clamp(16px,4vw,56px) + var(--safe-r));bottom:calc(16px + var(--safe-b));display:flex;flex-direction:row-reverse;align-items:center;gap:10px;pointer-events:none}
-#introActs .btn-letter{opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .7s ease,transform .7s ease,visibility 0s linear .7s,background .25s}
-#introActs .btn-letter.show{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .7s ease,transform .7s ease,visibility 0s,background .25s}
-#rdBtn{display:none}
-#rdBtn.has{display:inline-flex}
-@media (max-aspect-ratio:1/1){#introActs{right:calc(12px + var(--safe-r));flex-direction:column-reverse;align-items:flex-end}}
-@media (max-width:460px){#wrBtn .lw-long{display:none}}
+#rdBtn{position:fixed;z-index:13;right:calc(clamp(16px,4vw,56px) + var(--safe-r));bottom:calc(16px + var(--safe-b));opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .7s ease,transform .7s ease,visibility 0s linear .7s,background .25s}
+#rdBtn.show{opacity:1;visibility:visible;transform:none;transition:opacity .7s ease,transform .7s ease,visibility 0s,background .25s}
+@media (max-aspect-ratio:1/1){#rdBtn{right:calc(12px + var(--safe-r));bottom:calc(66px + var(--safe-b))}}
+body.lt-read #hero,body.lt-read #ticket,body.lt-read #openNow,body.lt-read #giftCount,body.lt-read #rdBtn,body.lt-read #brand{opacity:0!important;pointer-events:none!important;transition:opacity .5s ease}
 .lc-left{min-height:20px;margin:8px 0 0;text-align:center;font-size:14px;font-weight:650;color:#5a4330}
 .lc-left.none{color:#b3261e}
 .alt-who.anon{font-style:italic;font-weight:600;color:#6a5440}
-body.lt-read #hero,body.lt-read #ticket,body.lt-read #openNow,body.lt-read #giftCount,body.lt-read #rdBtn,body.lt-read #wrBtn,body.lt-read #brand{opacity:0!important;pointer-events:none!important;transition:opacity .5s ease}
 #lToast{position:fixed;z-index:52;left:50%;bottom:calc(28px + var(--safe-b));max-width:min(92vw,460px);padding:13px 22px;border-radius:99px;text-align:center;font:650 15px/1.35 Manrope,Arial,sans-serif;color:#1b2350;
   background:linear-gradient(180deg,#FFE27A,#F6C615 55%,#E4AE08);box-shadow:0 12px 34px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,240,180,.7);opacity:0;transform:translate(-50%,16px);pointer-events:none;transition:opacity .35s ease,transform .35s ease}
 #lToast.on{opacity:1;transform:translate(-50%,0)}
@@ -953,7 +949,7 @@ body.lt-read #hero,body.lt-read #ticket,body.lt-read #openNow,body.lt-read #gift
   <div class="wb"><button class="btn-gold" id="cineAgain" type="button">Дараагийн азтан</button><button class="btn-line" id="cineBack" type="button">Жагсаалт руу буцах</button></div>
  </div>
 </div>
-<div id="introActs"><button class="btn-letter alt" id="rdBtn" type="button" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.6 4.4 4.4 1.6-4.4 1.6L12 15.5l-1.6-4.4L6 9.5l4.4-1.6z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>Нууц захидал унших</button><button class="btn-letter" id="wrBtn" type="button" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg><span><span class="lw-long">Нууц </span>захидал бичих</span></button></div>
+<button class="btn-letter alt" id="rdBtn" type="button" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.6 4.4 4.4 1.6-4.4 1.6L12 15.5l-1.6-4.4L6 9.5l4.4-1.6z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>Нууц захидал унших</button>
 <div id="lToast" role="status" aria-live="polite"></div>
 <div id="lw" class="lov" hidden role="dialog" aria-modal="true" aria-labelledby="lwTitle" aria-describedby="lwSub">
  <div class="lcard cardc">
@@ -2812,8 +2808,8 @@ function introApply(t){
   if(sparkled&&!RM&&glOn&&t>=nextSpark&&t<LAUNCH_AT-0.3){Scene.sparkleAtEnvelope();nextSpark=t+(t>LAUNCH_AT-4?1.6:3.4+Math.random()*1.4);}
 }
 function introStep(dt){
-  if(LET.reading||LET.wOpen)return; /* the intro waits while a letter is being read or written */
-  IT+=dt*itSpeed;if(LET.hold&&!skipReq&&IT>LAUNCH_AT-1)IT=LAUNCH_AT-1;introApply(IT);
+  if(LET.reading)return;
+  IT+=dt*itSpeed; introApply(IT);
   if(skipReq&&IT>=7.0)IT=LAUNCH_AT;
   if(IT>=LAUNCH_AT) launch();
 }
@@ -3575,8 +3571,7 @@ var LKEY='tszg-tailan-hural-2026-letters-v1', LMINE='tszg-tailan-hural-2026-lett
 var LN_MIN=10, LN_MAX=400, LN_DEV=5; /* letters one device may write; the server enforces the same number */
 var LIMIT_MSG='Нэг төхөөрөмжөөс '+LN_DEV+' хүртэл захидал бичих боломжтой.';
 var SUB_REG='Хамт олондоо сэтгэлийн үгээ үлдээгээрэй. Захидал нийтэд нэргүй харагдана. Хэн бичсэнийг зөвхөн зохион байгуулагчид харна.';
-var SUB_ANON='Хамт олондоо сэтгэлийн үгээ үлдээгээрэй. Захидал нийтэд нэргүй харагдана. Та урилгаа баталгаажуулаагүй тул таны нэр бүртгэгдэхгүй.';
-var LET={items:[],sig:'',reading:false,run:0,deck:[],last:null,swv:0,ovi:-1,focusEl:null,wOpen:false,wFocus:null,sending:false,left:null,lcTok:0,hold:false};
+var LET={items:[],sig:'',reading:false,run:0,deck:[],last:null,swv:0,ovi:-1,focusEl:null,wOpen:false,wFocus:null,sending:false,left:null,lcTok:0};
 function cleanLetter(s){return String(s==null?'':s).replace(/\r\n?/g,'\n').replace(/\t/g,' ').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​-‏‪-‮⁦-⁩﻿]/g,'').replace(/[ ]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();}
 function cpLen(s){return Array.from(s).length;}
 /* simple client-side filter (obvious profanity only; whole words / stems, Mongolian Cyrillic + English) */
@@ -3595,10 +3590,10 @@ function apiLetters(){
   if(DATA.mode!=='shared')return Promise.resolve(lcStore().items.map(letterNorm).filter(Boolean).sort(newestFirst));
   return rpc('public_letters').then(function(r){return r&&Array.isArray(r.items)?r.items.map(letterNorm).filter(Boolean).slice(0,500):null;});}
 function apiLetterPost(body){
-  var s=load(); /* the invitation is optional: with an entry the organisers see the author, without one the letter has no name */
+  var s=load();if(!s)return Promise.resolve({ok:false,reason:'not_registered'}); /* a letter needs a confirmed invitation */
   if(DATA.mode!=='shared'){var st=lcStore();if(st.items.length>=LN_DEV)return Promise.resolve({ok:false,reason:'limit'});
-    st.seq=(st.seq||0)+1;var it={id:st.seq,body:body,created_at:new Date().toISOString()};st.items.push(it);lcSave(st);return Promise.resolve({ok:true,id:it.id,total:st.items.length});}
-  var rid=s?+s.id:NaN,ln=s?+s.number:NaN;
+    st.seq=(st.seq||0)+1;var it={id:st.seq,body:body,created_at:new Date().toISOString()};st.items.push(it);lcSave(st);return Promise.resolve({ok:true,id:it.id,total:st.items.length,left:LN_DEV-st.items.length});}
+  var rid=+s.id,ln=+s.number; /* an older saved entry may have no id: the server then finds the RSVP by this device's token */
   return rpc('submit_letter',{p_device_token:deviceToken(),p_rsvp_id:isFinite(rid)?rid:null,p_lucky_number:isFinite(ln)?ln:null,p_body:body}).then(function(r){
     if(r&&r.ok)return {ok:true,id:r.id,total:+r.total||0,left:(r.left==null||!isFinite(+r.left))?null:+r.left};return {ok:false,reason:r&&r.reason||'error'};});}
 /* how many letters this device may still write: the server count (my_letter_count), else null (unknown) */
@@ -3619,11 +3614,8 @@ function applyLetters(){if(glOn&&Scene.setLetters)Scene.setLetters(LET.items.len
 setInterval(function(){if(!document.hidden&&started&&!adminOpen&&!LET.reading&&!LET.wOpen&&(stage==='intro'||stage==='confirm'))loadLetters();},60000);
 /* which buttons / 3D envelopes are on screen */
 function syncLetterUI(){
-  var n=LET.items.length,base=stage==='intro'&&heroShown&&!skipReq&&IT>=(RM?0.5:7.0)&&!LET.reading&&!adminOpen&&!LET.wOpen,hero=n>0&&base;
-  /* «унших» joins the layout first (has) and fades in on the next tick, so it never pops in; «бичих» is there for everyone, no invitation needed */
-  var rb=$('rdBtn'),had=rb.classList.contains('has'),wr=$('wrBtn');rb.classList.toggle('has',n>0);hero=hero&&had;
-  rb.classList.toggle('show',hero);rb.tabIndex=hero?0:-1;rb.setAttribute('aria-hidden',hero?'false':'true');
-  wr.classList.toggle('show',base);wr.tabIndex=base?0:-1;wr.setAttribute('aria-hidden',base?'false':'true');
+  var n=LET.items.length,hero=n>0&&stage==='intro'&&heroShown&&!skipReq&&IT>=(RM?0.5:7.0)&&!LET.reading&&!adminOpen&&!LET.wOpen;
+  var rb=$('rdBtn');rb.classList.toggle('show',hero);rb.tabIndex=hero?0:-1;rb.setAttribute('aria-hidden',hero?'false':'true');
   $('rdOpen2').hidden=!n;
   if(glOn&&Scene.setLettersOn)Scene.setLettersOn(stage==='intro'||stage==='confirm'||stage==='restored');}
 setInterval(syncLetterUI,300);
@@ -3644,9 +3636,7 @@ function lwShowLeft(){var el=$('lwLeft'),l=LET.left;el.classList.toggle('none',l
   el.textContent=l==null?'':(l>0?'Үлдсэн захидал: '+l+' / '+LN_DEV:'Та '+LN_DEV+' захидлаа бичсэн байна.');}
 function lwSetLeft(l){LET.left=Math.max(0,Math.min(LN_DEV,l|0));lwShowLeft();if(!LET.sending)$('lwSend').disabled=LET.left<=0;}
 function openWrite(){
-  if(LET.wOpen||LET.reading)return;
-  $('lwSub').textContent=load()?SUB_REG:SUB_ANON;
-  if(stage==='intro')LET.hold=true; /* someone who starts writing is not carried off by the intro timer; only «Урилга нээх» moves on */
+  if(LET.wOpen||LET.reading||!load())return;
   LET.wOpen=true;LET.wFocus=document.activeElement;lwErr('');lwCount();$('lwSend').disabled=false;$('lwSendL').textContent='Гацуурт өлгөх';
   LET.left=null;lwShowLeft();var tk=++LET.lcTok;
   apiMyLeft().then(function(l){if(tk!==LET.lcTok||!LET.wOpen)return;if(l==null)l=Math.max(0,LN_DEV-mineCount());setMine(LN_DEV-l);lwSetLeft(l);});
@@ -3670,6 +3660,7 @@ $('lwForm').addEventListener('submit',function(e){
     LET.sending=false;$('lwSend').disabled=false;$('lwSendL').textContent='Гацуурт өлгөх';
     if(!res.ok){
       if(res.reason==='limit'){setMine(LN_DEV);lwSetLeft(0);lwErr(LIMIT_MSG);}
+      else if(res.reason==='not_registered'||res.reason==='no_rsvp')lwErr('Захидал бичихийн тулд эхлээд урилгаа баталгаажуулна уу.');
       else if(res.reason==='invalid')lwErr('Захидал '+LN_MIN+'–'+LN_MAX+' тэмдэгттэй байх ёстой.');
       else lwErr('Захидлыг илгээж чадсангүй. Дахин оролдоно уу.');
       return;}
@@ -3679,7 +3670,6 @@ $('lwForm').addEventListener('submit',function(e){
   }).catch(function(){LET.sending=false;$('lwSend').disabled=false;$('lwSendL').textContent='Гацуурт өлгөх';lwErr('Сүлжээнд холбогдож чадсангүй. Бичсэн үг тань хадгалагдсан хэвээр байна, дахин оролдоно уу.');});
 });
 $('lwOpen').addEventListener('click',openWrite);
-$('wrBtn').addEventListener('click',openWrite);
 /* the new envelope flies from the screen centre onto its branch */
 function hangNew(){
   if(!glOn||!Scene.letterOv||!Scene.letterCount()){return;}
@@ -3886,7 +3876,7 @@ function boot(){
     if(location.hash==='#admin')openAdmin();
   });
   /* tapping the envelope hanging in the tree also opens early (no accidental skip from random taps or keys) */
-  document.addEventListener('pointerdown',function(e){if(stage!=='intro'||adminOpen||LET.reading||LET.wOpen||!heroShown||e.target.closest('#brand,#admin,#openNow,#introActs'))return;
+  document.addEventListener('pointerdown',function(e){if(stage!=='intro'||adminOpen||LET.reading||LET.wOpen||!heroShown||e.target.closest('#brand,#admin,#openNow'))return;
     var r=treeEnvRect(),m=28;if(r&&e.clientX>=r.x-m&&e.clientX<=r.x+r.w+m&&e.clientY>=r.y-m&&e.clientY<=r.y+r.h+m)skipIntro();});
 }
 window.__qa={hoho:function(){hoLast=-9;hoho();},stow:function(){return stowLetter();},freeze:function(b){frozen=b;},step:function(dt){tick(dt);},stage:function(){return stage;},T:function(){return T;},IT:function(){return IT;},
